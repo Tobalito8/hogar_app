@@ -30,7 +30,33 @@ Para usarlo desde otro dispositivo en la misma red Wi-Fi, entra desde ese
 dispositivo a `http://IP-DE-TU-PC:3000`.
 
 ## Datos
-Todo se guarda en `data.json` (se crea solo). Para empezar de cero, borra ese archivo.
+- **En tu PC:** todo se guarda en `data.json` (se crea solo). Para empezar de cero, borra ese archivo.
+- **En producción (Render):** se usa MongoDB si defines la variable `MONGODB_URI`.
+
+## Desplegar gratis en Render
+
+### 1) Base de datos gratis (MongoDB Atlas)
+1. Crea cuenta en https://www.mongodb.com/atlas y un clúster **M0 (Free)**.
+2. En **Database Access** crea un usuario con contraseña.
+3. En **Network Access** agrega la IP `0.0.0.0/0` (permitir desde cualquier lugar).
+4. En **Connect → Drivers** copia la cadena de conexión, algo como:
+   `mongodb+srv://usuario:contraseña@cluster0.xxxx.mongodb.net/?retryWrites=true&w=majority`
+
+### 2) Subir el código a GitHub
+```bash
+git remote add origin https://github.com/TU_USUARIO/home-app.git
+git branch -M main
+git push -u origin main
+```
+
+### 3) Crear el servicio en Render
+1. Entra a https://render.com → **New → Web Service** y conecta tu repo de GitHub.
+2. Render detecta `render.yaml` solo. Si lo pide manual: Build `npm install`, Start `npm start`, plan **Free**.
+3. En **Environment** agrega la variable `MONGODB_URI` con la cadena del paso 1.
+4. **Create Web Service**. Al terminar tendrás una URL pública `https://home-app-xxxx.onrender.com` para compartir.
+
+> Nota del plan gratis: si nadie la usa por ~15 min, la app se "duerme" y la primera
+> visita después tarda ~30 s en despertar. Los **datos NO se pierden** porque viven en MongoDB.
 
 ## Estructura
 ```
