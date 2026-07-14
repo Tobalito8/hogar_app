@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control del Hogar</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F5F0;--surface:#FFFFFF;--surface2:#F0EDE6;
+  --border:#E2DDD5;--border2:#C8C2B8;
+  --text:#1C1A17;--text2:#6B6560;--text3:#9E9890;
+  --amber:#BA7517;--amber-light:#FAEEDA;--amber-mid:#FAC775;
+  --teal:#0F6E56;--teal-light:#E1F5EE;--teal-mid:#5DCAA5;
+  --red:#A32D2D;--red-light:#FCEBEB;--red-mid:#F09595;
+  --blue:#185FA5;--blue-light:#E6F1FB;--blue-mid:#85B7EB;
+  --green:#3B6D11;--green-light:#EAF3DE;
+  --purple:#534AB7;--purple-light:#EEEDFE;
+  --radius:10px;--radius-lg:14px;
+  --font:'Sora',sans-serif;--mono:'DM Mono',monospace;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1A1815;--surface:#242220;--surface2:#2E2C29;
+    --border:#3A3830;--border2:#4A4840;
+    --text:#F0EDE6;--text2:#A09890;--text3:#706860;
+    --amber:#FAC775;--amber-light:#2A2010;--amber-mid:#BA7517;
+    --teal:#5DCAA5;--teal-light:#041E16;--teal-mid:#1D9E75;
+    --red:#F09595;--red-light:#200A0A;--red-mid:#A32D2D;
+    --blue:#85B7EB;--blue-light:#040F1E;--blue-mid:#185FA5;
+    --green:#97C459;--green-light:#0A1804;
+    --purple:#AFA9EC;--purple-light:#0E0C1E;
+  }
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+.app{max-width:780px;margin:0 auto;padding:20px 16px 40px}
+.header{margin-bottom:24px}
+.header h1{font-size:22px;font-weight:600;color:var(--text);letter-spacing:-0.3px}
+.header p{font-size:13px;color:var(--text2);margin-top:3px}
+.tabs{display:flex;gap:4px;background:var(--surface2);padding:4px;border-radius:var(--radius-lg);border:0.5px solid var(--border);margin-bottom:24px}
+.tab{flex:1;padding:9px 12px;border:none;background:transparent;border-radius:10px;font-family:var(--font);font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.tab:hover{color:var(--text);background:var(--border)}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tab-icon{font-size:15px}
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:12px}
+.section-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--surface);font-family:var(--font);font-size:13px;font-weight:500;color:var(--text);cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn-primary:hover{opacity:.85;background:var(--text)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.input,.select,.textarea{width:100%;padding:9px 12px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);font-family:var(--font);font-size:13px;color:var(--text);outline:none;transition:border-color .15s}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--amber-mid)}
+.select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;cursor:pointer}
+.textarea{resize:vertical;min-height:70px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:520px){.form-grid,.form-grid-3{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:12px;font-weight:500;color:var(--text2)}
+.divider{height:0.5px;background:var(--border);margin:16px 0}
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty p{font-size:13px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:var(--green-light);color:var(--green)}
+.badge-red{background:var(--red-light);color:var(--red)}
+.badge-amber{background:var(--amber-light);color:var(--amber)}
+.badge-blue{background:var(--blue-light);color:var(--blue)}
+.badge-purple{background:var(--purple-light);color:var(--purple)}
+.badge-teal{background:var(--teal-light);color:var(--teal)}
+.badge-gray{background:var(--surface2);color:var(--text2)}
+.item-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--border)}
+.item-row:last-child{border-bottom:none;padding-bottom:0}
+.item-row:first-child{padding-top:0}
+.item-info{flex:1;min-width:0}
+.item-title{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.item-amount{font-family:var(--mono);font-size:13px;font-weight:500;white-space:nowrap}
+.amount-pos{color:var(--teal)}
+.amount-neg{color:var(--red)}
+.delete-btn{background:none;border:none;cursor:pointer;color:var(--text3);padding:4px;border-radius:6px;font-size:14px;line-height:1;transition:color .15s}
+.delete-btn:hover{color:var(--red)}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:var(--surface2);border-radius:var(--radius);padding:12px 14px}
+.stat-label{font-size:11px;color:var(--text2);margin-bottom:4px}
+.stat-val{font-family:var(--mono);font-size:18px;font-weight:500}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filter-row .select,.filter-row .input{flex:1;min-width:120px}
+.priority-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-alta{background:#E24B4A}
+.dot-media{background:#BA7517}
+.dot-baja{background:#639922}
+.task-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border2);background:var(--surface);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.task-check.done{background:var(--teal);border-color:var(--teal)}
+.task-check.done::after{content:'✓';font-size:11px;color:white;font-weight:600}
+.overdue{color:var(--red)!important}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.form-panel{background:var(--amber-light);border:0.5px solid var(--amber-mid);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:20px}
+.strike{text-decoration:line-through;color:var(--text3)!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>🏠 Control del hogar</h1>
+    <p id="fecha-hdr"></p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(0)" id="tab0"><span class="tab-icon">💰</span> Finanzas</button>
+    <button class="tab" onclick="switchTab(1)" id="tab1"><span class="tab-icon">✅</span> Tareas</button>
+    <button class="tab" onclick="switchTab(2)" id="tab2"><span class="tab-icon">🛒</span> Compras</button>
+  </div>
+  <div id="panel0"></div>
+  <div id="panel1" style="display:none"></div>
+  <div id="panel2" style="display:none"></div>
+</div>
+<script>
+const CATS_GASTO=['Alimentación','Servicios','Transporte','Salud','Entretenimiento','Educación','Ropa','Hogar','Otros'];
+const CATS_INGRESO=['Salario','Freelance','Negocio','Inversión','Bono','Otro ingreso'];
+const PRIORIDADES=['Alta','Media','Baja'];
+const TIENDAS=['Supermercado','Farmacia','Ferretería','Tianguis','En línea','Otro'];
+
+let data={gastos:[],tareas:[],compras:[]};
+let showFormF=false,showFormT=false,showFormC=false;
+let filterCat='',filterTipo='',filterF1='',filterF2='';
+
+function fmt(n){return new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:2}).format(n)}
+function today(){return new Date().toISOString().slice(0,10)}
+function fmtDate(s){if(!s)return'';const[y,m,d]=s.split('-');return`${d}/${m}/${y}`}
+function isOverdue(s){return s&&s<today()}
+
+function load(){
+  try{const r=localStorage.getItem('hogar_data');if(r)data=JSON.parse(r)}catch(e){}
+  render();
+}
+function save(){
+  try{localStorage.setItem('hogar_data',JSON.stringify(data))}catch(e){}
+}
+
+function switchTab(i){
+  [0,1,2].forEach(j=>{
+    document.getElementById('tab'+j).classList.toggle('active',j===i);
+    document.getElementById('panel'+j).style.display=j===i?'block':'none';
+  });
+}
+
+function render(){renderF();renderT();renderC();}
+
+/* ──────── FINANZAS ──────── */
+function renderF(){
+  const items=data.gastos.filter(g=>{
+    if(filterTipo&&g.tipo!==filterTipo)return false;
+    if(filterCat&&g.categoria!==filterCat)return false;
+    if(filterF1&&g.fecha<filterF1)return false;
+    if(filterF2&&g.fecha>filterF2)return false;
+    return true;
+  }).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const total_i=data.gastos.filter(g=>g.tipo==='ingreso').reduce((s,g)=>s+g.monto,0);
+  const total_g=data.gastos.filter(g=>g.tipo==='gasto').reduce((s,g)=>s+g.monto,0);
+  const balance=total_i-total_g;
+  const allCats=[...new Set(data.gastos.map(g=>g.categoria))];
+  document.getElementById('panel0').innerHTML=`
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-label">Ingresos</div><div class="stat-val amount-pos">${fmt(total_i)}</div></div>
+  <div class="stat-card"><div class="stat-label">Gastos</div><div class="stat-val amount-neg">${fmt(total_g)}</div></div>
+  <div class="stat-card"><div class="stat-label">Balance</div><div class="stat-val ${balance>=0?'amount-pos':'amount-neg'}">${fmt(balance)}</div></div>
+</div>
+<div class="section-header">
+  <span class="section-title" style="margin:0">Movimientos</span>
+  <button class="btn btn-primary btn-sm" onclick="toggleFormF()">+ Agregar</button>
+</div>
+${showFormF?`
+<div class="form-panel">
+  <div class="form-grid" style="margin-bottom:10px">
+    <div class="form-group">
+      <label class="form-label">Tipo</label>
+      <select class="select" id="f_tipo" onchange="renderF()">
+        <option value="gasto">Gasto</option>
+        <option value="ingreso">Ingreso</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Categoría</label>
+      <select class="select" id="f_cat"></select>
+    </div>
+  </div>
+  <div class="form-grid" style="margin-bottom:10px">
+    <div class="form-group">
+      <label class="form-label">Monto ($)</label>
+      <input class="input" type="number" id="f_monto" placeholder="0.00" min="0" step="0.01">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fecha</label>
+      <input class="input" type="date" id="f_fecha" value="${today()}">
+    </div>
+  </div>
+  <div class="form-group" style="margin-bottom:12px">
+    <label class="form-label">Descripción</label>
+    <input class="input" type="text" id="f_desc" placeholder="Descripción del movimiento...">
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-primary" onclick="addGasto()">Guardar</button>
+    <button class="btn" onclick="toggleFormF()">Cancelar</button>
+  </div>
+</div>`:''}
+<div class="filter-row">
+  <select class="select" onchange="filterTipo=this.value;renderF()" style="flex:0 0 auto;width:130px">
+    <option value="">Todos</option>
+    <option value="ingreso" ${filterTipo==='ingreso'?'selected':''}>Ingresos</option>
+    <option value="gasto" ${filterTipo==='gasto'?'selected':''}>Gastos</option>
+  </select>
+  <select class="select" onchange="filterCat=this.value;renderF()" style="flex:0 0 auto;width:150px">
+    <option value="">Categoría</option>
+    ${allCats.map(c=>`<option ${filterCat===c?'selected':''}>${c}</option>`).join('')}
+  </select>
+  <input class="input" type="date" value="${filterF1}" onchange="filterF1=this.value;renderF()" title="Desde" style="flex:0 0 auto;width:140px">
+  <input class="input" type="date" value="${filterF2}" onchange="filterF2=this.value;renderF()" title="Hasta" style="flex:0 0 auto;width:140px">
+</div>
+<div class="card" style="padding:0 20px">
+  ${items.length===0?`<div class="empty"><div class="empty-icon">📊</div><p>No hay movimientos registrados</p></div>`:
+  items.map(g=>`
+    <div class="item-row">
+      <div style="flex:1;min-width:0">
+        <div class="item-title">${g.desc||g.categoria}</div>
+        <div class="item-sub" style="display:flex;align-items:center;gap:6px">
+          <span class="badge ${g.tipo==='ingreso'?'badge-teal':'badge-red'}">${g.tipo}</span>
+          <span class="badge badge-gray">${g.categoria}</span>
+          <span>${fmtDate(g.fecha)}</span>
+        </div>
+      </div>
+      <div class="item-amount ${g.tipo==='ingreso'?'amount-pos':'amount-neg'}">${g.tipo==='ingreso'?'+':'-'}${fmt(g.monto)}</div>
+      <button class="delete-btn" onclick="delGasto('${g.id}')">✕</button>
+    </div>`).join('')}
+</div>`;
+  if(showFormF){
+    const sel=document.getElementById('f_cat');
+    const tipo=document.getElementById('f_tipo').value;
+    const cats=tipo==='gasto'?CATS_GASTO:CATS_INGRESO;
+    sel.innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+  }
+}
+
+function toggleFormF(){showFormF=!showFormF;renderF()}
+function addGasto(){
+  const tipo=document.getElementById('f_tipo').value;
+  const cat=document.getElementById('f_cat').value;
+  const monto=parseFloat(document.getElementById('f_monto').value);
+  const fecha=document.getElementById('f_fecha').value;
+  const desc=document.getElementById('f_desc').value.trim();
+  if(!monto||monto<=0)return alert('Ingresa un monto válido');
+  if(!fecha)return alert('Selecciona una fecha');
+  data.gastos.push({id:Date.now()+'',tipo,categoria:cat,monto,fecha,desc});
+  save();showFormF=false;filterCat='';filterTipo='';filterF1='';filterF2='';renderF();
+}
+function delGasto(id){if(confirm('¿Eliminar este movimiento?')){data.gastos=data.gastos.filter(g=>g.id!==id);save();renderF();}}
+
+/* ──────── TAREAS ──────── */
+function renderT(){
+  const pendientes=data.tareas.filter(t=>!t.done).sort((a,b)=>{
+    const po={Alta:0,Media:1,Baja:2};return po[a.prioridad]-po[b.prioridad]||(a.fecha||'z').localeCompare(b.fecha||'z');
+  });
+  const hechas=data.tareas.filter(t=>t.done);
+  document.getElementById('panel1').innerHTML=`
+<div class="section-header">
+  <span class="section-title" style="margin:0">Tareas (${pendientes.length} pendientes)</span>
+  <button class="btn btn-primary btn-sm" onclick="toggleFormT()">+ Nueva tarea</button>
+</div>
+${showFormT?`
+<div class="form-panel">
+  <div class="form-group" style="margin-bottom:10px">
+    <label class="form-label">Tarea</label>
+    <input class="input" type="text" id="t_titulo" placeholder="¿Qué hay que hacer?">
+  </div>
+  <div class="form-grid" style="margin-bottom:10px">
+    <div class="form-group">
+      <label class="form-label">Prioridad</label>
+      <select class="select" id="t_prior">
+        ${PRIORIDADES.map(p=>`<option>${p}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fecha límite</label>
+      <input class="input" type="date" id="t_fecha">
+    </div>
+  </div>
+  <div class="form-group" style="margin-bottom:12px">
+    <label class="form-label">Notas (opcional)</label>
+    <input class="input" type="text" id="t_notas" placeholder="Detalles adicionales...">
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-primary" onclick="addTarea()">Guardar</button>
+    <button class="btn" onclick="toggleFormT()">Cancelar</button>
+  </div>
+</div>`:''}
+<div class="card" style="padding:0 20px">
+  ${pendientes.length===0?`<div class="empty"><div class="empty-icon">🎉</div><p>¡Todo al día! No hay tareas pendientes</p></div>`:
+  pendientes.map(t=>renderTareaRow(t)).join('')}
+</div>
+${hechas.length>0?`
+<div style="margin-top:20px">
+  <div class="section-title">Completadas (${hechas.length})</div>
+  <div class="card" style="padding:0 20px">
+    ${hechas.map(t=>renderTareaRow(t)).join('')}
+  </div>
+</div>`:''}`;
+}
+
+function renderTareaRow(t){
+  const dotClass={Alta:'dot-alta',Media:'dot-media',Baja:'dot-baja'}[t.prioridad]||'dot-baja';
+  const badgeClass={Alta:'badge-red',Media:'badge-amber',Baja:'badge-green'}[t.prioridad]||'badge-gray';
+  const od=!t.done&&isOverdue(t.fecha);
+  return`<div class="item-row">
+    <div class="task-check ${t.done?'done':''}" onclick="toggleTarea('${t.id}')"></div>
+    <div class="priority-dot ${dotClass}"></div>
+    <div style="flex:1;min-width:0">
+      <div class="item-title ${t.done?'strike':''}">${t.titulo}</div>
+      <div class="item-sub" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <span class="badge ${badgeClass}">${t.prioridad}</span>
+        ${t.fecha?`<span class="${od?'overdue':''}">${od?'⚠ ':''}${fmtDate(t.fecha)}</span>`:''}
+        ${t.notas?`<span>${t.notas}</span>`:''}
+      </div>
+    </div>
+    <button class="delete-btn" onclick="delTarea('${t.id}')">✕</button>
+  </div>`;
+}
+function toggleFormT(){showFormT=!showFormT;renderT()}
+function addTarea(){
+  const titulo=document.getElementById('t_titulo').value.trim();
+  if(!titulo)return alert('Escribe una tarea');
+  data.tareas.push({id:Date.now()+'',titulo,prioridad:document.getElementById('t_prior').value,fecha:document.getElementById('t_fecha').value,notas:document.getElementById('t_notas').value.trim(),done:false});
+  save();showFormT=false;renderT();
+}
+function toggleTarea(id){const t=data.tareas.find(t=>t.id===id);if(t){t.done=!t.done;save();renderT();}}
+function delTarea(id){if(confirm('¿Eliminar esta tarea?')){data.tareas=data.tareas.filter(t=>t.id!==id);save();renderT();}}
+
+/* ──────── COMPRAS ──────── */
+function renderC(){
+  const pendientes=data.compras.filter(c=>!c.done).sort((a,b)=>{
+    const po={Alta:0,Media:1,Baja:2};return po[a.prioridad]-po[b.prioridad];
+  });
+  const compradas=data.compras.filter(c=>c.done);
+  document.getElementById('panel2').innerHTML=`
+<div class="section-header">
+  <span class="section-title" style="margin:0">Lista de compras (${pendientes.length})</span>
+  <button class="btn btn-primary btn-sm" onclick="toggleFormC()">+ Agregar</button>
+</div>
+${showFormC?`
+<div class="form-panel">
+  <div class="form-group" style="margin-bottom:10px">
+    <label class="form-label">Artículo</label>
+    <input class="input" type="text" id="c_nombre" placeholder="¿Qué se necesita comprar?">
+  </div>
+  <div class="form-grid" style="margin-bottom:10px">
+    <div class="form-group">
+      <label class="form-label">Prioridad</label>
+      <select class="select" id="c_prior">
+        ${PRIORIDADES.map(p=>`<option>${p}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Solicitado por</label>
+      <input class="input" type="text" id="c_quien" placeholder="Nombre...">
+    </div>
+  </div>
+  <div class="form-grid" style="margin-bottom:10px">
+    <div class="form-group">
+      <label class="form-label">Dónde comprar</label>
+      <select class="select" id="c_tienda">
+        <option value="">Sin especificar</option>
+        ${TIENDAS.map(t=>`<option>${t}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Precio aprox. (opcional)</label>
+      <input class="input" type="number" id="c_precio" placeholder="0.00" min="0" step="0.01">
+    </div>
+  </div>
+  <div class="form-group" style="margin-bottom:12px">
+    <label class="form-label">Notas (opcional)</label>
+    <input class="input" type="text" id="c_notas" placeholder="Marca, cantidad, especificaciones...">
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-primary" onclick="addCompra()">Guardar</button>
+    <button class="btn" onclick="toggleFormC()">Cancelar</button>
+  </div>
+</div>`:''}
+<div class="card" style="padding:0 20px">
+  ${pendientes.length===0?`<div class="empty"><div class="empty-icon">🛍️</div><p>La lista de compras está vacía</p></div>`:
+  pendientes.map(c=>renderCompraRow(c)).join('')}
+</div>
+${compradas.length>0?`
+<div style="margin-top:20px">
+  <div class="section-title">Compradas (${compradas.length})</div>
+  <div class="card" style="padding:0 20px">
+    ${compradas.map(c=>renderCompraRow(c)).join('')}
+  </div>
+</div>`:''}`;
+}
+
+function renderCompraRow(c){
+  const badgeClass={Alta:'badge-red',Media:'badge-amber',Baja:'badge-green'}[c.prioridad]||'badge-gray';
+  return`<div class="item-row">
+    <div class="task-check ${c.done?'done':''}" onclick="toggleCompra('${c.id}')"></div>
+    <div style="flex:1;min-width:0">
+      <div class="item-title ${c.done?'strike':''}">${c.nombre}</div>
+      <div class="item-sub" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <span class="badge ${badgeClass}">${c.prioridad}</span>
+        ${c.quien?`<span>👤 ${c.quien}</span>`:''}
+        ${c.tienda?`<span>📍 ${c.tienda}</span>`:''}
+        ${c.precio?`<span class="badge badge-gray">${fmt(parseFloat(c.precio))}</span>`:''}
+        ${c.notas?`<span style="color:var(--text3)">${c.notas}</span>`:''}
+      </div>
+    </div>
+    <button class="delete-btn" onclick="delCompra('${c.id}')">✕</button>
+  </div>`;
+}
+function toggleFormC(){showFormC=!showFormC;renderC()}
+function addCompra(){
+  const nombre=document.getElementById('c_nombre').value.trim();
+  if(!nombre)return alert('Escribe un artículo');
+  data.compras.push({id:Date.now()+'',nombre,prioridad:document.getElementById('c_prior').value,quien:document.getElementById('c_quien').value.trim(),tienda:document.getElementById('c_tienda').value,precio:document.getElementById('c_precio').value,notas:document.getElementById('c_notas').value.trim(),done:false});
+  save();showFormC=false;renderC();
+}
+function toggleCompra(id){const c=data.compras.find(c=>c.id===id);if(c){c.done=!c.done;save();renderC();}}
+function delCompra(id){if(confirm('¿Eliminar este artículo?')){data.compras=data.compras.filter(c=>c.id!==id);save();renderC();}}
+
+// Init
+const d=new Date();
+document.getElementById('fecha-hdr').textContent=d.toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+load();
+</script>
+</body>
+</html>
