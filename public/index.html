@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home-app · Organizador del hogar</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- ======= PANTALLA DE ACCESO ======= -->
+  <div id="auth" class="auth">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-logo">🏠</div>
+        <h1>Home-app</h1>
+        <p>Organiza el hogar en equipo: tareas, compras y finanzas.</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-authtab="join">Unirme</button>
+        <button class="tab" data-authtab="create">Crear hogar</button>
+      </div>
+
+      <!-- Unirse -->
+      <form id="joinForm" class="auth-form">
+        <label>Tu nombre
+          <input name="memberName" placeholder="Ej. Ana" required maxlength="30" />
+        </label>
+        <label>Código del hogar
+          <input name="code" placeholder="Ej. AB12CD" required maxlength="6"
+                 style="text-transform:uppercase;letter-spacing:.2em" />
+        </label>
+        <button type="submit" class="btn-primary">Entrar</button>
+        <p class="form-error" data-error="join"></p>
+      </form>
+
+      <!-- Crear -->
+      <form id="createForm" class="auth-form hidden">
+        <label>Tu nombre
+          <input name="memberName" placeholder="Ej. Ana" required maxlength="30" />
+        </label>
+        <label>Nombre del hogar
+          <input name="homeName" placeholder="Ej. Casa de Ana y Luis" maxlength="40" />
+        </label>
+        <label>Moneda
+          <input name="currency" placeholder="$" value="$" maxlength="3" style="max-width:90px" />
+        </label>
+        <button type="submit" class="btn-primary">Crear y entrar</button>
+        <p class="form-error" data-error="create"></p>
+      </form>
+    </div>
+    <p class="auth-foot">Comparte el código con quien viva contigo para ver todo juntos.</p>
+  </div>
+
+  <!-- ======= APP ======= -->
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="home-badge">
+        <div class="home-badge-icon">🏠</div>
+        <div>
+          <strong id="homeName">Mi hogar</strong>
+          <button id="codeChip" class="code-chip" title="Copiar código">
+            <span id="homeCode">------</span> 📋
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="dashboard"><span>📊</span> Dashboard</button>
+        <button class="nav-btn" data-view="tasks"><span>✅</span> Tareas</button>
+        <button class="nav-btn" data-view="shopping"><span>🛒</span> Compras</button>
+        <button class="nav-btn" data-view="finance"><span>💰</span> Finanzas</button>
+      </nav>
+
+      <div class="members" id="membersBox"></div>
+
+      <div class="sidebar-foot">
+        <label class="toggle">
+          <input type="checkbox" id="onlyMine" />
+          <span>Ver solo lo mío</span>
+        </label>
+        <div class="me-row">
+          <span id="meDot" class="dot"></span>
+          <span id="meName">—</span>
+          <button id="logout" class="link">Salir</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <button id="menuToggle" class="menu-toggle" aria-label="Menú">☰</button>
+
+      <!-- DASHBOARD -->
+      <section class="view active" data-view="dashboard">
+        <header class="view-head"><h2>📊 Dashboard</h2></header>
+        <div class="cards" id="statCards"></div>
+        <div class="charts">
+          <div class="chart-card">
+            <h3>Ingresos vs Gastos por mes</h3>
+            <canvas id="chartMonthly"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>Gastos por categoría</h3>
+            <canvas id="chartCategory"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>Aportación por persona</h3>
+            <canvas id="chartMembers"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>Estado de tareas</h3>
+            <canvas id="chartTasks"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAREAS -->
+      <section class="view" data-view="tasks">
+        <header class="view-head"><h2>✅ Tareas del hogar</h2></header>
+        <form id="taskForm" class="inline-form">
+          <input name="title" placeholder="¿Qué hay que hacer?" required />
+          <select name="priority" title="Prioridad">
+            <option value="media">Prioridad media</option>
+            <option value="alta">Prioridad alta</option>
+            <option value="baja">Prioridad baja</option>
+          </select>
+          <select name="assignedTo" title="Responsable" data-member-select></select>
+          <input name="dueDate" type="date" title="Fecha límite" />
+          <button class="btn-primary" type="submit">Agregar</button>
+        </form>
+        <div class="list" id="taskList"></div>
+      </section>
+
+      <!-- COMPRAS -->
+      <section class="view" data-view="shopping">
+        <header class="view-head"><h2>🛒 Lista de compras</h2></header>
+        <form id="shopForm" class="inline-form">
+          <input name="name" placeholder="Artículo" required />
+          <input name="qty" type="number" min="1" value="1" style="max-width:80px" title="Cantidad" />
+          <input name="category" placeholder="Categoría" list="shopCats" />
+          <datalist id="shopCats">
+            <option>Despensa</option><option>Limpieza</option><option>Higiene</option>
+            <option>Hogar</option><option>Mascotas</option><option>Otros</option>
+          </datalist>
+          <input name="price" type="number" min="0" step="0.01" placeholder="Precio estimado" style="max-width:130px" />
+          <button class="btn-primary" type="submit">Agregar</button>
+        </form>
+        <div class="shop-summary" id="shopSummary"></div>
+        <div class="list" id="shopList"></div>
+      </section>
+
+      <!-- FINANZAS -->
+      <section class="view" data-view="finance">
+        <header class="view-head"><h2>💰 Gastos y ganancias</h2></header>
+        <form id="txForm" class="inline-form">
+          <select name="type" title="Tipo">
+            <option value="expense">Gasto</option>
+            <option value="income">Ganancia</option>
+          </select>
+          <input name="amount" type="number" min="0.01" step="0.01" placeholder="Monto" required style="max-width:120px" />
+          <input name="category" placeholder="Categoría" list="txCats" />
+          <datalist id="txCats">
+            <option>Comida</option><option>Renta</option><option>Servicios</option>
+            <option>Transporte</option><option>Salud</option><option>Ocio</option>
+            <option>Salario</option><option>Extra</option>
+          </datalist>
+          <input name="description" placeholder="Descripción (opcional)" />
+          <input name="date" type="date" title="Fecha" />
+          <button class="btn-primary" type="submit">Registrar</button>
+        </form>
+        <div class="finance-summary" id="financeSummary"></div>
+        <div class="list" id="txList"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# 🏠 Home-app
+
+Organizador del hogar para varias personas. Comparte un **código de hogar** y todos
+ven (y editan) lo mismo: tareas, lista de compras y finanzas, con **dashboards**.
+
+## Módulos
+- **✅ Tareas** — qué hay que hacer, con prioridad, responsable y fecha límite.
+- **🛒 Compras** — qué falta comprar, con cantidad, categoría y precio estimado.
+- **💰 Finanzas** — registro de gastos y ganancias por categoría y persona.
+- **📊 Dashboard** — balance, ingresos vs gastos por mes, gastos por categoría,
+  aportación por persona y estado de tareas.
+
+Cada elemento guarda **quién lo creó**, así que puedes ver todo junto o activar
+"Ver solo lo mío". La sesión se comparte mediante un código de 6 caracteres.
+
+## Cómo ejecutar
+Requiere [Node.js](https://nodejs.org) 18 o superior.
+
+```bash
+npm install
+npm start
+```
+
+Luego abre **http://localhost:3000**.
+
+- La **primera persona** entra en "Crear hogar" y obtiene un código.
+- Las **demás** entran en "Unirme" con ese código y su nombre.
+
+Para usarlo desde otro dispositivo en la misma red Wi-Fi, entra desde ese
+dispositivo a `http://IP-DE-TU-PC:3000`.
+
+## Datos
+Todo se guarda en `data.json` (se crea solo). Para empezar de cero, borra ese archivo.
+
+## Estructura
+```
+server.js        API REST (Express)
+db.js            Almacenamiento en JSON
+public/          Interfaz web (HTML, CSS, JS + Chart.js)
+```
